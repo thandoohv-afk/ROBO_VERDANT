@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROBO_VERDANT — MultiTask Dashboard</title>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      background-image: url("https://media.istockphoto.com/id/1091940998/photo/sunrise-strawberry-farm-landscape-agricultural-agriculture.jpg?s=612x612&w=0&k=20&c=PY6nR5kk5T4RwHd-aYBRCXA3Se3qYtflSKnJqjFu-PM=");
+      background-size: cover;
+      background-position: center;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      color: #333;
+      backdrop-filter: blur(4px);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: rgba(255, 255, 255, 0.9);
+      padding: 16px 32px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      margin: 0;
+      color: #166534;
+    }
+
+    header span {
+      font-size: 0.9em;
+      color: #555;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 24px;
+      padding: 24px;
+    }
+
+    aside, section {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      padding: 16px;
+    }
+
+    section h2, section h3 {
+      margin-top: 0;
+      color: #166534;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+
+    .bg-green { background-color: #16a34a; color: white; }
+    .bg-red { background-color: #dc2626; color: white; }
+    .bg-yellow { background-color: #ca8a04; color: white; }
+
+    .task {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      background-color: #f0fdf4;
+      margin-bottom: 8px;
+    }
+
+    .task div { font-size: 0.9em; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .text-gray { color: #555; }
+
+    footer {
+      text-align: center;
+      font-size: 0.85em;
+      color: #444;
+      padding: 16px;
+      background-color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div>
+      <h1>ROBO_VERDANT — MultiTask Dashboard</h1>
+      <span>Overview & controls for precision farming</span>
+    </div>
+    <div>
+      <span style="margin-right: 8px;">Robot:</span>
+      <button id="toggleRobot" class="bg-green">Online</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column -->
+    <aside>
+      <section>
+        <h2>Active Tasks</h2>
+        <div class="task">
+          <div>
+            <strong>Weed detection pass</strong><br>
+            <small class="text-gray">Status: idle</small>
+          </div>
+          <div>
+            <button class="bg-green">Start</button>
+            <button class="bg-red">Stop</button>
+          </div>
+        </div>
+        <div class="task">
+          <div>
+            <strong>Targeted spray (min)</strong><br>
+            <small class="text-gray">Status: running</small>
+          </div>
+          <div>
+            <button class="bg-green">Start</button>
+            <button class="bg-red">Stop</button>
+          </div>
+        </div>
+        <div class="task">
+          <div>
+            <strong>Soil sampling</strong><br>
+            <small class="text-gray">Status: idle</small>
+          </div>
+          <div>
+            <button class="bg-green">Start</button>
+            <button class="bg-red">Stop</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Manual Controls</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+          <button class="bg-green">Drive To GPS</button>
+          <button class="bg-green">Return Home</button>
+          <button class="bg-green">Start Mapping</button>
+          <button class="bg-yellow">Pause</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Chemical Reduction Summary</h2>
+        <h1 style="color:#166534; font-size:2em;">24 L</h1>
+        <p class="text-gray">Estimated chemicals conserved this month via targeted application</p>
+        <button class="bg-green" style="margin-top:8px;">View Recommendations</button>
+      </section>
+    </aside>
+
+    <!-- Right Column -->
+    <section>
+      <div class="grid-3">
+        <div>
+          <h3>Weather</h3>
+          <p><strong>21°C</strong><br><small>Partly Cloudy • Wind 12 kph</small></p>
+          <canvas id="weatherChart" height="100"></canvas>
+        </div>
+
+        <div>
+          <h3>Soil & Sensors</h3>
+          <div style="background:#f0fdf4; padding:6px; border-radius:6px; margin-bottom:6px;">
+            <strong>Field A</strong><br><small>Moisture: 45% • pH: 6.5 • Nitrate: 8 mg/kg</small>
+          </div>
+          <div style="background:#fff; padding:6px; border-radius:6px; margin-bottom:6px;">
+            <strong>Field B</strong><br><small>Moisture: 30% • pH: 5.9 • Nitrate: 4 mg/kg</small>
+          </div>
+          <div style="background:#fff; padding:6px; border-radius:6px;">
+            <strong>Field C</strong><br><small>Moisture: 60% • pH: 6.9 • Nitrate: 10 mg/kg</small>
+          </div>
+          <p class="text-gray" style="margin-top:6px;">Recommendation: Delay nitrogen application; use targeted foliar feed.</p>
+        </div>
+
+        <div>
+          <h3>Camera Feed</h3>
+          <div style="background:#000; height:100px; color:white; display:flex; align-items:center; justify-content:center; border-radius:6px;">
+            Live camera stream
+          </div>
+          <small class="text-gray">Auto-detection: weeds, pests, human presence</small>
+        </div>
+      </div>
+
+      <section style="margin-top:16px;">
+        <h3>Field Map & Spot-Action Planner</h3>
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 8px;">
+          <div style="background:#f0fdf4; border-radius:8px; height:160px; display:flex; align-items:center; justify-content:center;">Map placeholder (geo, NDVI overlay)</div>
+          <div>
+            <strong>Spot Actions</strong>
+            <p class="text-gray">Select area to create targeted tasks.</p>
+            <button class="bg-green" style="margin-top:4px;">Create Spot Spray</button>
+            <button class="bg-green" style="margin-top:4px;">Create Inspection</button>
+            <button class="bg-green" style="margin-top:4px;">Create Sample</button>
+          </div>
+        </div>
+      </section>
+
+      <section style="margin-top:16px;">
+        <h3>Historical Metrics</h3>
+        <canvas id="metricsChart" height="140"></canvas>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    ROBO_VERDANT UI — Replace mock data with your robot endpoints & ML models for detection
+  </footer>
+
+  <script>
+    const ctx = document.getElementById('weatherChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['08:00', '12:00', '16:00', '20:00'],
+        datasets: [{
+          label: 'Temp (°C)',
+          data: [18, 22, 20, 16],
+          borderColor: '#16a34a',
+          fill: false,
+          tension: 0.4
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: false } }
+      }
+    });
+
+    const ctx2 = document.getElementById('metricsChart').getContext('2d');
+    new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: ['1', '8', '15', '22', '29'],
+        datasets: [{
+          label: 'Chemicals Saved (L)',
+          data: [5, 9, 12, 18, 24],
+          backgroundColor: '#4ade80'
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  </script>
+</body>
+</html>
